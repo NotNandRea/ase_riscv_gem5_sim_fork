@@ -35,6 +35,6 @@ RUN ./utils/installation.sh gem5
 
 RUN ./utils/installation.sh ase-studio
 
-EXPOSE 80
+EXPOSE 80 
 
 CMD ["python3", "web_entrypoint.py"]
