@@ -1,40 +1,32 @@
-
 FROM ubuntu:24.04
 
+# The installers run apt non-interactively
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get install -y \
-    git \
-    sudo \
-    python3 \
-    python3-virtualenv \
-    software-properties-common \
-    ca-certificates \
+# What the installers expect to find but do not install themselves
+RUN apt-get update \
+    && apt-get install -y git sudo python3 python3-virtualenv software-properties-common ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-# Verifica Python 3.10 PRIMA della compilazione GCC
-RUN add-apt-repository -y ppa:deadsnakes/ppa \
-    && apt-get update \
-    && apt-get install -y \
-        python3.10 \
-        python3.10-dev \
-        python3.10-venv \
-    && python3.10 --version \
-    && test -x /usr/bin/python3.10-config \
-    && command -v virtualenv \
-    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
 
-WORKDIR /ase/ase_riscv_gem5_sim
+# Copy only what the installers read, so changing the application code later
+# does not invalidate the cache and rebuild the toolchain and gem5
+COPY ase_studio_branches.json ./
+COPY utils/ ./utils/
 
-COPY . .
-
-# Installazioni separate per identificare gli errori
+# Build the RISC-V toolchain and gem5
 RUN ./utils/installation.sh toolchain
-
 RUN ./utils/installation.sh gem5
 
-RUN ./utils/installation.sh ase-studio
+# The rest of the repository: the original backend and frontend (ase_studio),
+# the gem5 configurations, the programs and .git (the backend checks the
+# repository branches at startup, so .git must stay in the image).
+# The original setup_default replaces the copy rewritten by installation.sh
+COPY . .
 
-EXPOSE 80 
+ENV PYTHONUNBUFFERED=1
+
+EXPOSE 80
 
 CMD ["python3", "web_entrypoint.py"]
