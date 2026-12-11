@@ -28,6 +28,9 @@ RUN git config --system --add safe.directory '*'
 # The original setup_default replaces the copy rewritten by installation.sh
 COPY . .
 
+# Let ASE Studio attach its submodule to the required branch at build time, 
+RUN python3 -c "from ase_studio.backend import require_startup_repositories; require_startup_repositories()"
+
 ENV PYTHONUNBUFFERED=1
 
 EXPOSE 80
