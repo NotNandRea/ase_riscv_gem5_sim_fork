@@ -22,6 +22,9 @@ RUN ./utils/installation.sh gem5
 # Let the non-root user use root-owned repositories
 RUN git config --system --add safe.directory '*'
 
+# ONLY TO MAKE THE MYDRIVE MOUNT WORK WITH UNNAMED VOLUMES WITH DOCKER COMPOSE
+RUN mkdir -p /media/mydrive && chown 1010:1010 /media/mydrive
+
 # The rest of the repository: the original backend and frontend (ase_studio),
 # the gem5 configurations, the programs and .git (the backend checks the
 # repository branches at startup, so .git must stay in the image).
