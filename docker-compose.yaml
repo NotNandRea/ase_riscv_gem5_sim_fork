@@ -1,0 +1,15 @@
+services:
+  ase-studio:
+    image: ghcr.io/notnandrea/ase-web:latest
+    pull_policy: always
+    user: "1010:1010"
+    ports:
+      - "8090:6080"
+    environment:
+      CROWNLABS_LISTEN_PORT: 6080
+      CROWNLABS_BASE_PATH: /instance/test/ase-studio
+    volumes:
+      - mydrive:/media/mydrive
+
+volumes:
+  mydrive:
