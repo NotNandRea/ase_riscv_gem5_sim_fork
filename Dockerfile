@@ -37,7 +37,8 @@ RUN mv programs defaults \
     && ln -s /media/mydrive/ase-studio/programs programs \
     && ln -s /media/mydrive/ase-studio/submissions submissions \
     && ln -s /media/mydrive/ase-studio/results results \
-    && ln -s /media/mydrive/ase-studio/.ase-studio-env.json .ase-studio-env.json
+    && ln -s /media/mydrive/ase-studio/.ase-studio-env.json .ase-studio-env.json \
+    && mkdir m5out && chown 1010:1010 m5out
 
 ENV PYTHONUNBUFFERED=1
 
