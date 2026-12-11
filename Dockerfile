@@ -42,4 +42,4 @@ ENV PYTHONUNBUFFERED=1
 
 EXPOSE 80
 
-CMD ["python3", "web_entrypoint.py"]
+CMD ["bash", "/app/entry.sh"]
