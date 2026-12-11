@@ -19,6 +19,9 @@ COPY utils/ ./utils/
 RUN ./utils/installation.sh toolchain
 RUN ./utils/installation.sh gem5
 
+# Let the non-root user use root-owned repositories
+RUN git config --system --add safe.directory '*'
+
 # The rest of the repository: the original backend and frontend (ase_studio),
 # the gem5 configurations, the programs and .git (the backend checks the
 # repository branches at startup, so .git must stay in the image).
