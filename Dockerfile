@@ -31,6 +31,13 @@ COPY . .
 # Let ASE Studio attach its submodule to the required branch at build time, 
 RUN python3 -c "from ase_studio.backend import require_startup_repositories; require_startup_repositories()"
 
+# Student data lives actually on mydrive, the container uses the directories in the image as symlinks
+RUN mv programs defaults \
+    && ln -s /media/mydrive/ase-studio/programs programs \
+    && ln -s /media/mydrive/ase-studio/submissions submissions \
+    && ln -s /media/mydrive/ase-studio/results results \
+    && ln -s /media/mydrive/ase-studio/.ase-studio-env.json .ase-studio-env.json
+
 ENV PYTHONUNBUFFERED=1
 
 EXPOSE 80
