@@ -31,6 +31,9 @@ COPY . .
 # Let ASE Studio attach its submodule to the required branch at build time, 
 RUN python3 -c "from ase_studio.backend import require_startup_repositories; require_startup_repositories()"
 
+# MODIFIED HERE AND NOT IN THE CODE BEACAUSE SO IT DOES NOT HAVE CONFLICT WITH FUTURE MERGES
+RUN sed -i 's|await fetch(url, options)|await fetch("." + url, options)|' ase_studio/frontend/studio.js
+
 # Student data lives actually on mydrive, the container uses the directories in the image as symlinks
 RUN mv programs defaults \
     && rm -rf results \
@@ -41,7 +44,5 @@ RUN mv programs defaults \
     && mkdir m5out && chown 1010:1010 m5out
 
 ENV PYTHONUNBUFFERED=1
-
-EXPOSE 80
 
 CMD ["bash", "/app/entry.sh"]
