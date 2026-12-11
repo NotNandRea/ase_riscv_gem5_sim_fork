@@ -33,6 +33,7 @@ RUN python3 -c "from ase_studio.backend import require_startup_repositories; req
 
 # Student data lives actually on mydrive, the container uses the directories in the image as symlinks
 RUN mv programs defaults \
+    && rm -rf results \
     && ln -s /media/mydrive/ase-studio/programs programs \
     && ln -s /media/mydrive/ase-studio/submissions submissions \
     && ln -s /media/mydrive/ase-studio/results results \
