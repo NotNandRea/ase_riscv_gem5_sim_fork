@@ -9,7 +9,7 @@ services:
       CROWNLABS_LISTEN_PORT: 6080
       CROWNLABS_BASE_PATH: /instance/test/ase-studio
     volumes:
-      - mydrive:/media/mydrive
+      - data:/media/data
 
 volumes:
-  mydrive:
+  data:
