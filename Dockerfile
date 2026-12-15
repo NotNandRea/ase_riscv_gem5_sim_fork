@@ -22,8 +22,9 @@ RUN ./utils/installation.sh gem5
 # Let the non-root user use root-owned repositories
 RUN git config --system --add safe.directory '*'
 
-# ONLY TO MAKE THE MYDRIVE MOUNT WORK WITH UNNAMED VOLUMES WITH DOCKER COMPOSE
-RUN mkdir -p /media/mydrive && chown 1010:1010 /media/mydrive
+# Create the directories that ASE Studio expects to find and make them writable by the non-root user
+# /home/ase is used later (in the dockerfile), /media/data is for the default volume mount
+RUN mkdir -p /home/ase /media/data && chown 1010:1010 /home/ase /media/data
 
 # The rest of the repository: the original backend and frontend (ase_studio),
 # the gem5 configurations, the programs and .git (the backend checks the
@@ -37,15 +38,17 @@ RUN python3 -c "from ase_studio.backend import require_startup_repositories; req
 # MODIFIED HERE AND NOT IN THE CODE BEACAUSE SO IT DOES NOT HAVE CONFLICT WITH FUTURE MERGES
 RUN sed -i 's|await fetch(url, options)|await fetch("." + url, options)|' ase_studio/frontend/studio.js
 
-# Student data lives actually on mydrive, the container uses the directories in the image as symlinks
+# Create a symlink to the (fake) data directory (it will have another symlink to the actual storage)
 RUN mv programs defaults \
     && rm -rf results \
-    && ln -s /media/mydrive/ase-studio/programs programs \
-    && ln -s /media/mydrive/ase-studio/submissions submissions \
-    && ln -s /media/mydrive/ase-studio/results results \
-    && ln -s /media/mydrive/ase-studio/.ase-studio-env.json .ase-studio-env.json \
+    && ln -s /home/ase/data/programs programs \
+    && ln -s /home/ase/data/submissions submissions \
+    && ln -s /home/ase/data/results results \
+    && ln -s /home/ase/data/.ase-studio-env.json .ase-studio-env.json \
     && mkdir m5out && chown 1010:1010 m5out
 
 ENV PYTHONUNBUFFERED=1
 
-CMD ["bash", "/app/entry.sh"]
+ENTRYPOINT ["bash", "/app/entry.sh"]
+# /media/data is the default actual data directory, but it is overridable with arguments
+CMD ["/media/data"]
