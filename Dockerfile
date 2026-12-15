@@ -26,6 +26,18 @@ RUN git config --system --add safe.directory '*'
 # /home/ase is used later (in the dockerfile), /media/data is for the default volume mount
 RUN mkdir -p /home/ase /media/data && chown 1010:1010 /home/ase /media/data
 
+# As in CrownLabs provisioning/standalone/desktop/base: nginx routes the single exposed port,
+# supervisord starts the programs, envsubst (gettext-base) fills the nginx template at startup.
+# The non-root user must be able to write the logs, the runtime files and the generated nginx.conf
+RUN apt-get update \
+    && apt-get install -y supervisor nginx gettext-base \
+    && mkdir -p /var/log/supervisor \
+    && touch /etc/nginx/nginx.conf \
+    && chown -R 1010:1010 /var/log/supervisor /var/log/nginx /var/run /run /var/lib/nginx /etc/nginx/nginx.conf
+
+# Configuration files (a sin desktop/base)
+COPY crownlabs/root/ /
+
 # The rest of the repository: the original backend and frontend (ase_studio),
 # the gem5 configurations, the programs and .git (the backend checks the
 # repository branches at startup, so .git must stay in the image).

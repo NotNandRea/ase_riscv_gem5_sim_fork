@@ -12,4 +12,8 @@ mkdir -p "$DATA/programs" "$DATA/submissions" "$DATA/results"
 cp -rn /app/defaults/example "$DATA/programs/"
 ln -sf /app/defaults/demo.mk "$DATA/programs/demo.mk"
 
-exec python3 /app/web_entrypoint.py
+# substitutes the envvar in nginx template
+envsubst '${CROWNLABS_LISTEN_PORT} ${CROWNLABS_BASE_PATH}' < /etc/nginx/nginx.conf.tpl > /etc/nginx/nginx.conf
+
+# runs nginx and ase-studio through supervisor
+exec /usr/bin/supervisord -c /etc/supervisor/supervisord.conf
