@@ -25,3 +25,12 @@ submissionFolder.style.display = "none";
 toolchainPath.style.display = "none";
 gem5Path.style.display = "none";
 importButton.style.display = "none";
+
+// Button to the root of File Browser next to Submit button
+const submitButton = document.querySelector("#submit");
+if (submitButton) {
+submitButton.insertAdjacentHTML(
+    "afterend",
+    '<button type="button" onclick="window.open(\'../files/\', \'_blank\')">All Files</button>'
+);
+}

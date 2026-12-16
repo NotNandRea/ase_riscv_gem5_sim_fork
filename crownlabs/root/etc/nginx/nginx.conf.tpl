@@ -21,6 +21,8 @@ http {
       # Adds overlay-fixes.js after studio.js in the page sent to the browser (so the original frontend stays untouched)
       # take the file from / route
       sub_filter '</body>' '<script src="../overlay-fixes.js"></script></body>';
+      # make the ase calls relative and not absolute
+      sub_filter 'await fetch(url, options)' 'await fetch("." + url, options)';
     }
 
     # Choice page

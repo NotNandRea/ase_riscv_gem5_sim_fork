@@ -55,9 +55,6 @@ COPY . .
 # Let ASE Studio attach its submodule to the required branch at build time, 
 RUN python3 -c "from ase_studio.backend import require_startup_repositories; require_startup_repositories()"
 
-# MODIFIED HERE AND NOT IN THE CODE BEACAUSE SO IT DOES NOT HAVE CONFLICT WITH FUTURE MERGES
-RUN sed -i 's|await fetch(url, options)|await fetch("." + url, options)|' ase_studio/frontend/studio.js
-
 # Create a symlink to the (fake) data directory (it will have another symlink to the actual storage)
 RUN mv programs defaults \
     && rm -rf results \
