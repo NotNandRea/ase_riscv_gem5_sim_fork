@@ -7,7 +7,9 @@ services:
       - "8090:6080"
     environment:
       CROWNLABS_LISTEN_PORT: 6080
-      CROWNLABS_BASE_PATH: /instance/test/ase-studio
+      # leave empty in local development because of url rewriting
+      # crownlabs sets this variable, even if it rewrites the url, filebrowser needs it
+      CROWNLABS_BASE_PATH: ""
     volumes:
       - data:/media/data
 
