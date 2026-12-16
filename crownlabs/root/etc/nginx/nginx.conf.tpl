@@ -18,9 +18,14 @@ http {
       proxy_read_timeout 3600s;
       # Submissions send the attachments
       client_max_body_size 200M;
+      
+
       # Adds overlay-fixes.js after studio.js in the page sent to the browser (so the original frontend stays untouched)
       # take the file from / route
       sub_filter '</body>' '<script src="../overlay-fixes.js"></script></body>';
+
+      # sub_filter acts only on HTML by default, now also on JavaScript
+      sub_filter_types text/javascript application/javascript;
       # make the ase calls relative and not absolute
       sub_filter 'await fetch(url, options)' 'await fetch("." + url, options)';
     }
