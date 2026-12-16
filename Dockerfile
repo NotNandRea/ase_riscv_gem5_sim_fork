@@ -71,4 +71,4 @@ ENV PYTHONUNBUFFERED=1
 
 ENTRYPOINT ["bash", "/app/entry.sh"]
 # /media/data is the default actual data directory, but it is overridable with arguments
-CMD ["/media/data"]
+CMD ["/media/data/ase-studio"]

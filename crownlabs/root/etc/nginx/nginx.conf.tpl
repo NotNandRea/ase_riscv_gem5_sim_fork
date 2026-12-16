@@ -18,6 +18,9 @@ http {
       proxy_read_timeout 3600s;
       # Submissions send the attachments
       client_max_body_size 200M;
+      # Adds overlay-fixes.js after studio.js in the page sent to the browser (so the original frontend stays untouched)
+      # take the file from / route
+      sub_filter '</body>' '<script src="../overlay-fixes.js"></script></body>';
     }
 
     # Choice page
@@ -31,6 +34,6 @@ http {
       proxy_pass http://127.0.0.1:8081${CROWNLABS_BASE_PATH}/files;
       client_max_body_size 200M;
     }
-    
+
   }
 }
