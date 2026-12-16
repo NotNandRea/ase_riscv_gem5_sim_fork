@@ -38,6 +38,14 @@ RUN apt-get update \
 # Configuration files (a sin desktop/base)
 COPY crownlabs/root/ /
 
+# File Browser same version and download as in desktop/base
+# Its folder must be writable by 1010
+RUN apt-get update \
+    && apt-get install -y curl \
+    && curl -sSL https://github.com/filebrowser/filebrowser/releases/download/v2.62.1/linux-amd64-filebrowser.tar.gz | tar xz -C /usr/bin filebrowser \
+    && mkdir -p /etc/filebrowser \
+    && chown 1010:1010 /etc/filebrowser
+
 # The rest of the repository: the original backend and frontend (ase_studio),
 # the gem5 configurations, the programs and .git (the backend checks the
 # repository branches at startup, so .git must stay in the image).

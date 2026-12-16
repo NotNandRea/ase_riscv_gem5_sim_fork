@@ -25,6 +25,12 @@ http {
       alias /index/;
     }
 
+    # File Browser, it knows its base URL (--baseurl), so the full path is passed on
+    location ${CROWNLABS_BASE_PATH}/files {
+      proxy_pass http://127.0.0.1:8081;
+      client_max_body_size 200M;
+    }
+
     # Relative redirects
     absolute_redirect off;
     # The base path without the trailing slash (readiness probe) goes to the choice page
