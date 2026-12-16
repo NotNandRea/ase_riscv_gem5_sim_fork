@@ -4,7 +4,7 @@
 const openWithButton = document.querySelector("#open-with");
 
 if (openWithButton) {
-  openWithButton.textContent = "Browse files";
+  openWithButton.textContent = "Browse Project";
   openWithButton.onclick = function () {
     if (!current) { // checks if a project is open
       return;
