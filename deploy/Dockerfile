@@ -31,7 +31,7 @@ WORKDIR /app
 
 # ---------------- INSTALL DEPENDENCIES -------------
 
-COPY slim_build_package_lists.txt /tmp/slim_build_package_lists.txt
+COPY deploy/slim_build_package_lists.txt /tmp/slim_build_package_lists.txt
 # Install the packages used by ASE Studio (git, make, python3) and the libraries needed by gem5 and the toolchain
 # (how the list was made is explained in the disclaimer)
 # gem5 uses an old version of python, 3.10, so we need to install it from the deadsnakes PPA
@@ -78,7 +78,7 @@ RUN apt-get update \
     && chown -R 1010:1010 /var/log/supervisor /var/log/nginx /var/run /run /var/lib/nginx /etc/nginx/nginx.conf
 
 # Configuration files (as in desktop/base), directly put in /etc
-COPY crownlabs/root/ /
+COPY deploy/crownlabs/root/ /
 
 # File Browser same version and download as in desktop/base
 # Its folder must be writable by 1010
@@ -108,6 +108,6 @@ RUN mv programs defaults \
 
 ENV PYTHONUNBUFFERED=1
 
-ENTRYPOINT ["bash", "/app/entry.sh"]
+ENTRYPOINT ["bash", "/app/deploy/entry.sh"]
 # /media/data is the default actual data directory, but it is overridable with arguments
 CMD ["/media/data/ase-studio"]
