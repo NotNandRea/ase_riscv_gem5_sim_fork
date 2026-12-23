@@ -31,14 +31,14 @@ WORKDIR /app
 
 # ---------------- INSTALL DEPENDENCIES -------------
 
-COPY slim_build_package_list.txt /tmp/slim_build_package_list.txt
+COPY slim_build_package_lists.txt /tmp/slim_build_package_lists.txt
 # Install the packages used by ASE Studio (git, make, python3) and the libraries needed by gem5 and the toolchain
 # (how the list was made is explained in the disclaimer)
 # gem5 uses an old version of python, 3.10, so we need to install it from the deadsnakes PPA
 RUN apt-get update \
     && apt-get install -y software-properties-common ca-certificates \
     && add-apt-repository -y ppa:deadsnakes/ppa \
-    && xargs apt-get install -y git make python3 < /tmp/slim_build_package_list.txt \
+    && xargs apt-get install -y git make python3 < /tmp/slim_build_package_lists.txt \
     && rm -rf /var/lib/apt/lists/*
 
 # ----------------- END OF INSTALL DEPENDENCIES -------------
