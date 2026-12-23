@@ -13,16 +13,15 @@ http {
     listen ${CROWNLABS_LISTEN_PORT};
 
     # ASE-Studio
-    location /ase/ {
+    location / {
       proxy_pass http://127.0.0.1:8000/;
       proxy_read_timeout 3600s;
       # Submissions send the attachments
       client_max_body_size 200M;
-      
+
 
       # Adds overlay-fixes.js after studio.js in the page sent to the browser (so the original frontend stays untouched)
-      # take the file from / route
-      sub_filter '</body>' '<script src="../overlay-fixes.js"></script></body>';
+      sub_filter '</body>' '<script src="./overlay-fixes.js"></script></body>';
 
       # sub_filter acts only on HTML by default, now also on JavaScript
       sub_filter_types text/javascript application/javascript;
@@ -30,9 +29,9 @@ http {
       sub_filter 'await fetch(url, options)' 'await fetch("." + url, options)';
     }
 
-    # Choice page
-    location / {
-      alias /index/;
+    # ASE Studio does not have overlay-fixes.js, so nginx serves it
+    location /overlay-fixes.js {
+      root /index;
     }
 
     # File Browser, it knows its base URL (--baseurl), so the full path is passed on

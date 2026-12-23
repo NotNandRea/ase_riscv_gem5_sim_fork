@@ -9,7 +9,7 @@ if (openWithButton) {
     if (!current) { // checks if a project is open
       return;
     }
-    window.open("../files/files/programs/" + encodeURIComponent(current.name) + "/", "_blank");
+    window.open("./files/files/programs/" + encodeURIComponent(current.name) + "/", "_blank");
   };
 }
 
@@ -31,6 +31,6 @@ const submitButton = document.querySelector("#submit");
 if (submitButton) {
 submitButton.insertAdjacentHTML(
     "afterend",
-    '<button type="button" onclick="window.open(\'../files/\', \'_blank\')">All Files</button>'
+    '<button type="button" onclick="window.open(\'files/\', \'_blank\')">All Files</button>'
 );
 }
