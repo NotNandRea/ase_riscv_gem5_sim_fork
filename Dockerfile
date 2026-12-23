@@ -1,4 +1,4 @@
-FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 AS Builder
 
 # The installers run apt non-interactively
 ENV DEBIAN_FRONTEND=noninteractive
@@ -19,11 +19,53 @@ COPY utils/ ./utils/
 RUN ./utils/installation.sh toolchain
 RUN ./utils/installation.sh gem5
 
-# Let the non-root user use root-owned repositories
+
+# --------------- SLIM STAGE ----------------------
+
+
+FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+WORKDIR /app
+
+# ---------------- INSTALL DEPENDENCIES -------------
+
+COPY slim_build_package_list.txt /tmp/slim_build_package_list.txt
+# Install the packages used by ASE Studio (git, make, python3) and the libraries needed by gem5 and the toolchain
+# (how the list was made is explained in the disclaimer)
+# gem5 uses an old version of python, 3.10, so we need to install it from the deadsnakes PPA
+RUN apt-get update \
+    && apt-get install -y software-properties-common ca-certificates \
+    && add-apt-repository -y ppa:deadsnakes/ppa \
+    && xargs apt-get install -y git make python3 < /tmp/slim_build_package_list.txt \
+    && rm -rf /var/lib/apt/lists/*
+
+# ----------------- END OF INSTALL DEPENDENCIES -------------
+
+# ------------ COPY FROM BUILDER ----------------------
+
+# the actual riscv toolchain, it compiles the riscv for gem5 to simulate
+COPY --from=Builder /app/tools/riscv-toolchain/ ./tools/riscv-toolchain/
+# the gem5 simulator executable
+COPY --from=Builder /app/tools/gem5/build/RISCV/gem5.opt ./tools/gem5/build/RISCV/gem5.opt
+# gem5 configuration files for simulating a processor
+COPY --from=Builder /app/tools/gem5/configs/ ./tools/gem5/configs/
+
+# -------------- END OF COPY FROM BUILDER ----------------------
+
+# Check at build time if actully every dependency is installed (same commands as in the disclaimer)
+RUN ! ldd tools/gem5/build/RISCV/gem5.opt | grep "not found"
+RUN ! ldd $(find tools/riscv-toolchain -type f) 2>/dev/null | grep "not found"
+
+
+# Let the non-root user use root-owned repositories (ase studio uses git for updates, I turned them off in web_entrypoint.py)
+# Git is used at startup, otherwise ase studio will crash
 RUN git config --system --add safe.directory '*'
 
 # Create the directories that ASE Studio expects to find and make them writable by the non-root user
-# /home/ase is used later (in the dockerfile), /media/data is for the default volume mount
+# /home/ase is used later, it is the directory owned by the non-root user where it can writes programs, results and submissions
+# /media/data is for the default volume mount
 RUN mkdir -p /home/ase /media/data && chown 1010:1010 /home/ase /media/data
 
 # As in CrownLabs provisioning/standalone/desktop/base: nginx routes the single exposed port,
@@ -35,7 +77,7 @@ RUN apt-get update \
     && touch /etc/nginx/nginx.conf \
     && chown -R 1010:1010 /var/log/supervisor /var/log/nginx /var/run /run /var/lib/nginx /etc/nginx/nginx.conf
 
-# Configuration files (a sin desktop/base)
+# Configuration files (as in desktop/base), directly put in /etc
 COPY crownlabs/root/ /
 
 # File Browser same version and download as in desktop/base
@@ -49,10 +91,10 @@ RUN apt-get update \
 # The rest of the repository: the original backend and frontend (ase_studio),
 # the gem5 configurations, the programs and .git (the backend checks the
 # repository branches at startup, so .git must stay in the image).
-# The original setup_default replaces the copy rewritten by installation.sh
+# Since it is the most changed part (because it is basically everything) I put it there to optimize the cache
 COPY . .
 
-# Let ASE Studio attach its submodule to the required branch at build time, 
+# Let ASE Studio attach its submodule to the required branch at build time
 RUN python3 -c "from ase_studio.backend import require_startup_repositories; require_startup_repositories()"
 
 # Create a symlink to the (fake) data directory (it will have another symlink to the actual storage)
